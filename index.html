@@ -124,9 +124,6 @@ tr:last-child td{border-bottom:0}
 .code{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;line-height:1.75;background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:10px 12px;white-space:pre-wrap;color:#334155}
 .kv{display:flex;justify-content:space-between;font-size:11.5px;padding:5px 0;border-bottom:1px dashed #eef1f6}
 .kv:last-child{border-bottom:0}.kv b{color:var(--text)}
-/* guide banner */
-.guide{background:linear-gradient(90deg,#0f766e,#0d9488);color:#fff;border-radius:10px;padding:10px 14px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.guide .gt{font-size:12px;font-weight:650}.guide .gd{font-size:11px;opacity:.9;margin-top:2px}
 .hide{display:none!important}
 .toast{position:fixed;bottom:22px;right:22px;background:#101a2b;color:#fff;padding:10px 16px;border-radius:9px;font-size:12px;box-shadow:0 6px 24px rgba(0,0,0,.2);z-index:99;opacity:0;transform:translateY(10px);transition:.25s}
 .toast.show{opacity:1;transform:translateY(0)}
@@ -152,14 +149,8 @@ tr:last-child td{border-bottom:0}
         <div class="tags"><span class="tag-s">独立开发 MVP Demo</span><span class="tag-s blue">规则引擎 + Prompt 模板驱动</span><span class="tag-s gray">非写死答案 · 任意输入可跑</span></div>
       </div>
       <div class="row">
-        <button class="btn g" onclick="guideNext()">▶ 演示导览</button>
         <button class="btn p" onclick="go('eval');runEval()">一键跑评测</button>
       </div>
-    </div>
-
-    <div class="guide hide" id="guideBar">
-      <div><div class="gt" id="guideT"></div><div class="gd" id="guideD"></div></div>
-      <div class="row"><button class="btn sm g" onclick="guideNext()">下一步</button><button class="btn sm g" onclick="hideGuide()">退出</button></div>
     </div>
 
     <!-- ============ 实时工作台 ============ -->
@@ -283,7 +274,7 @@ tr:last-child td{border-bottom:0}
 
     <!-- ============ 架构说明 ============ -->
     <section id="v-about" class="hide">
-      <div class="grid g-lab">
+      <div class="grid" style="grid-template-columns:1fr">
         <div class="card">
           <div class="ch"><b>系统架构（分层设计）</b><span>可独立部署的纯前端应用</span></div>
           <div class="cb" style="font-size:12px;line-height:1.9">
@@ -311,17 +302,6 @@ tr:last-child td{border-bottom:0}
             <div class="kv"><span>可靠性设计</span><b>强制先查工具再生成，禁止编造库存/优惠/时效</b></div>
             <div class="kv"><span>可运营性</span><b>影子模式对比、人工接管、异常一键归档进评测集</b></div>
             <div class="kv"><span>边界诚实</span><b>规则引擎模拟工具与生成，不伪装成真实大模型调用</b></div>
-          </div>
-        </div>
-        <div class="card">
-          <div class="ch"><b>如何使用这个 Demo 给 HR 演示</b><span>约 3 分钟</span></div>
-          <div class="cb" style="font-size:12px;line-height:1.9;color:#42526b">
-            <b style="color:var(--text)">第 1 分钟 · 看产品完整度</b><br>实时工作台点「开始评论流」，展示多意图、库存、违规评论进来后 v1/v8 影子对比和人工接管。<br><br>
-            <b style="color:var(--text)">第 2 分钟 · 看 Prompt 工程</b><br>进 Prompt 实验室，输入任意评论看 5 步执行轨迹；把 v8 模板的语气或约束改掉再跑，证明输出真由 Prompt 驱动。<br><br>
-            <b style="color:var(--text)">第 3 分钟 · 看评测闭环</b><br>进评测中心点「批量回归」，展示准确率、合规率、工具调用率与归因分布，再新增一条用例重跑。<br><br>
-            <div style="background:var(--accent-s);border:1px solid #b8e6df;border-radius:8px;padding:9px 11px;color:#115e59;font-size:11.5px">
-              <b>一句话定位</b>：这是我用 Codex + WorkBuddy 独立搭的直播 Agent 运营工作台最小可用版本，用规则引擎模拟工具与生成链路，重点验证「流程设计 → Prompt 迭代 → 评测归因」的产品闭环。
-            </div>
           </div>
         </div>
       </div>
@@ -523,7 +503,7 @@ function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t
 function go(v){
   document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.v===v));
   ['live','lab','eval','about'].forEach(x=>document.getElementById('v-'+x).classList.toggle('hide',x!==v));
-  const meta={live:['实时直播工作台','模拟直播评论流 · Agent 双版本影子对比 · 人工接管与异常归档'],lab:['Prompt 实验室','实时编辑系统 Prompt · 观察意图解析 / 工具调用 / 审核全过程'],eval:['评测与归因中心','批量回归 · 指标看板 · 异常归因分布 · 用例管理'],about:['架构与产品说明','分层架构 · 产品设计要点 · 演示脚本']};
+  const meta={live:['实时直播工作台','模拟直播评论流 · Agent 双版本影子对比 · 人工接管与异常归档'],lab:['Prompt 实验室','实时编辑系统 Prompt · 观察意图解析 / 工具调用 / 审核全过程'],eval:['评测与归因中心','批量回归 · 指标看板 · 异常归因分布 · 用例管理'],about:['架构与产品说明','分层架构 · 产品设计要点 · 边界说明']};
   document.getElementById('pageTitle').textContent=meta[v][0];
   document.getElementById('pageSub').textContent=meta[v][1];
   if(v==='lab'){document.getElementById('promptV1').value=prompts.v1;document.getElementById('promptV8').value=prompts.v8;runLab()}
@@ -689,23 +669,6 @@ function exportReport(){
   const blob=new Blob([JSON.stringify({project:'直播 Agent 运营工作台',author:'陈锦超',note:'纯前端规则引擎模拟，非真实大模型调用',generatedAt:new Date().toISOString(),cases:rows},null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='agent-eval-report.json';a.click();toast('评测报告已导出');
 }
-
-/* ================= 演示导览 ================= */
-const GUIDE=[
-  ['① 实时工作台：产品完整度','点「开始评论流」看评论进来后 v1 / v8 影子对比；也可以直接在输入框发任意评论。'],
-  ['② Prompt 实验室：可核验的执行链路','切到实验室，改 v8 模板里的语气或约束再点「运行」，输出会真实变化，证明不是写死答案。'],
-  ['③ 评测中心：闭环方法论','点「批量回归」看准确率 / 合规率 / 归因分布，再点「新增用例」加一条自己写的评论重跑。'],
-  ['④ 架构与产品说明','这里有分层架构和 3 分钟演示脚本，录屏时按这个顺序讲最清楚。']
-];
-let gi=-1;
-function guideNext(){
-  gi=(gi+1)%GUIDE.length;
-  const g=GUIDE[gi];
-  document.getElementById('guideBar').classList.remove('hide');
-  document.getElementById('guideT').textContent=g[0];document.getElementById('guideD').textContent=g[1];
-  go(['live','lab','eval','about'][gi]);
-}
-function hideGuide(){gi=-1;document.getElementById('guideBar').classList.add('hide')}
 
 /* init */
 fillProductSelects();productCard();

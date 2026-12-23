@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>直播 Agent 运营工作台 · Live Agent Studio</title>
+<style>
+:root{
+  --bg:#f4f6f9;--card:#fff;--line:#e5e9f0;--text:#1b2434;--muted:#6b788d;
+  --accent:#0d9488;--accent-d:#0b7c72;--accent-s:#e6f7f5;
+  --blue:#2563eb;--blue-s:#eaf1ff;--warn:#d97706;--warn-s:#fff4e5;
+  --danger:#dc2626;--danger-s:#fef0f0;--ok:#15803d;--ok-s:#eaf8ee;
+  --shadow:0 2px 12px rgba(20,35,60,.05);--radius:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);font-size:13px;line-height:1.6}
+button,input,select,textarea{font-family:inherit}
+.app{display:flex;min-height:100vh}
+/* sidebar */
+.side{width:216px;background:#101a2b;color:#c7d2e2;flex:none;display:flex;flex-direction:column;padding:20px 12px;position:sticky;top:0;height:100vh}
+.brand{display:flex;gap:10px;align-items:center;padding:0 8px 20px;border-bottom:1px solid #243247;margin-bottom:14px}
+.logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#14b8a6,#0d9488);display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:16px}
+.brand-t{font-size:14px;font-weight:700;color:#fff;line-height:1.25}
+.brand-s{font-size:10px;color:#7f8fa8;margin-top:2px}
+.nav-t{font-size:10px;color:#6b7c96;letter-spacing:1px;padding:0 10px;margin:8px 0 6px;font-weight:700}
+.nav{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:8px;cursor:pointer;font-size:12.5px;font-weight:600;margin-bottom:3px;transition:.15s}
+.nav:hover{background:#1c2a40;color:#fff}
+.nav.active{background:var(--accent);color:#fff}
+.nav .ico{width:16px;text-align:center;font-size:14px}
+.side-foot{margin-top:auto;padding:12px 10px;border-top:1px solid #243247;font-size:10.5px;color:#7f8fa8;line-height:1.7}
+.side-foot b{color:#cbd5e1}
+/* main */
+.main{flex:1;min-width:0;padding:20px 24px 36px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+h1{font-size:20px;font-weight:750;letter-spacing:-.3px}
+.sub{color:var(--muted);font-size:12px;margin-top:3px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.tag-s{font-size:10.5px;padding:2px 8px;border-radius:20px;background:var(--accent-s);color:var(--accent);font-weight:650}
+.tag-s.gray{background:#edf1f6;color:var(--muted)}
+.tag-s.blue{background:var(--blue-s);color:var(--blue)}
+.btn{border:0;border-radius:8px;padding:7px 13px;font-size:12px;font-weight:650;cursor:pointer;transition:.15s;white-space:nowrap}
+.btn.p{background:var(--accent);color:#fff}.btn.p:hover{background:var(--accent-d)}
+.btn.g{background:#eef2f7;color:var(--text)}.btn.g:hover{background:#e3e9f1}
+.btn.d{background:var(--danger-s);color:var(--danger)}
+.btn.sm{padding:4px 9px;font-size:11px}
+.btn:disabled{opacity:.5;cursor:default}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.ch{padding:11px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ch b{font-size:13px}.ch span{font-size:11px;color:var(--muted)}
+.cb{padding:13px 14px}
+.grid{display:grid;gap:14px;align-items:start}
+.g-live{grid-template-columns:340px 1fr}
+.g-lab{grid-template-columns:1fr 1fr}
+.g-eval{grid-template-columns:1fr 330px}
+@media(max-width:1150px){.g-live,.g-lab,.g-eval{grid-template-columns:1fr}.side{width:64px}.brand-t,.brand-s,.nav span:not(.ico),.nav-t,.side-foot{display:none}.nav{justify-content:center}.main{padding:16px}}
+label{display:block;font-size:11px;font-weight:650;color:var(--muted);margin:0 0 5px}
+select,textarea,input[type=text],input[type=number]{width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:12px;color:var(--text);background:#fcfdff;outline:none}
+select:focus,textarea:focus,input:focus{border-color:var(--accent)}
+textarea{resize:vertical;line-height:1.65}
+.mono{font-family:ui-monospace,Consolas,"Courier New",monospace}
+.badge{display:inline-block;font-size:10px;padding:1px 6px;border-radius:4px;font-weight:700;white-space:nowrap}
+.badge.ok{background:var(--ok-s);color:var(--ok)}.badge.fail{background:var(--danger-s);color:var(--danger)}
+.badge.warn{background:var(--warn-s);color:var(--warn)}.badge.blue{background:var(--blue-s);color:var(--blue)}
+.badge.gray{background:#eef1f6;color:var(--muted)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.divider{height:1px;background:var(--line);margin:12px 0}
+/* live chat */
+.chat{height:560px;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:#f8fafc}
+.msg{max-width:86%;display:flex;flex-direction:column;gap:3px}
+.msg.left{align-self:flex-start}.msg.right{align-self:flex-end;align-items:flex-end}
+.msg-m{font-size:10px;color:var(--muted);padding:0 3px}
+.bubble{padding:8px 11px;border-radius:10px;font-size:12px;line-height:1.65;white-space:pre-wrap;box-shadow:0 1px 3px rgba(0,0,0,.03)}
+.msg.left .bubble{background:#fff;border:1px solid var(--line);border-top-left-radius:2px}
+.msg.right .bubble{background:var(--accent);color:#fff;border-top-right-radius:2px}
+.msg.agent .bubble{background:#f2fbfa;border:1px solid #c3eae4;color:#115e59}
+.msg.v1 .bubble{background:#f8fafc;border:1px dashed #dbe2ec;color:#8492a8;font-size:11px;padding:5px 9px;border-radius:7px}
+.msg-meta{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
+.msg-acts{display:flex;gap:5px;margin-top:2px;justify-content:flex-end;width:100%}
+.msg-acts .lnk{border:0;background:transparent;color:var(--muted);font-size:10px;cursor:pointer;padding:1px 3px;text-decoration:underline}
+.msg-acts .lnk:hover{color:var(--accent)}
+.inputbar{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:#fff}
+.inputbar input{flex:1}
+/* stream list */
+.stream-item{padding:9px 11px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;background:#fcfdff;cursor:pointer;transition:.15s}
+.stream-item:hover{border-color:var(--accent)}
+.stream-item.active{border-color:var(--accent);background:var(--accent-s)}
+.stream-item .t{font-size:12px;font-weight:600}
+.stream-item .smeta{font-size:10.5px;color:var(--muted);margin-top:2px;background:none;border:0;padding:0;box-shadow:none;border-radius:0}
+/* pipeline */
+.pipe{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}
+@media(max-width:900px){.pipe{grid-template-columns:repeat(2,1fr)}}
+.pstep{border:1px solid var(--line);border-radius:9px;padding:9px 10px;background:#fcfdff;min-height:74px}
+.pstep.active{border-color:var(--blue);background:var(--blue-s)}
+.pstep.ok{border-color:#a7e3d4;background:var(--accent-s)}
+.pstep .n{font-size:10px;color:var(--muted);font-weight:700}
+.pstep .tt{font-size:12px;font-weight:700;margin:2px 0}
+.pstep .dd{font-size:10.5px;color:var(--muted);word-break:break-all}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.chip{font-size:10px;padding:1px 6px;border-radius:4px;background:#eff3f8;color:#42526b;border:1px solid #e3e9f1;font-family:ui-monospace,Consolas,monospace}
+.chip.tool{background:var(--blue-s);border-color:#d3e2ff;color:#1d4ed8}
+.chip.hit{background:var(--warn-s);border-color:#fbe0bc;color:#b45309}
+.chip.ok{background:var(--ok-s);border-color:#c6ebd2;color:var(--ok)}
+.cmp2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:800px){.cmp2{grid-template-columns:1fr}}
+.outbox{border:1px solid var(--line);border-radius:9px;padding:10px 11px;background:#f8fafc;min-height:96px;font-size:12px;white-space:pre-wrap;line-height:1.7}
+.outbox.v1{background:#fffaf3;border-color:#fde6c7}
+.outbox.v8{background:#f4fbfa;border-color:#c7ebe5}
+.out-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:11px;font-weight:700;color:var(--muted)}
+/* metrics */
+.mets{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+@media(max-width:800px){.mets{grid-template-columns:repeat(2,1fr)}}
+.mcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;box-shadow:var(--shadow)}
+.mcard .l{font-size:11px;color:var(--muted)}.mcard .v{font-size:22px;font-weight:750;letter-spacing:-.5px;margin-top:2px}.mcard .s{font-size:10.5px;color:var(--muted);margin-top:2px}
+.mcard .s.up{color:var(--accent);font-weight:650}
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid #eef1f6;vertical-align:top}
+th{background:#f7f9fc;color:var(--muted);font-weight:650;font-size:11px;position:sticky;top:0;z-index:1}
+tr:last-child td{border-bottom:0}
+.scroll{max-height:440px;overflow:auto}
+.bar{height:8px;background:#eef2f7;border-radius:5px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;border-radius:5px;background:var(--accent)}
+.bar i.v1{background:#f59e0b}
+/* editor */
+.code{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;line-height:1.75;background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:10px 12px;white-space:pre-wrap;color:#334155}
+.kv{display:flex;justify-content:space-between;font-size:11.5px;padding:5px 0;border-bottom:1px dashed #eef1f6}
+.kv:last-child{border-bottom:0}.kv b{color:var(--text)}
+.hide{display:none!important}
+.toast{position:fixed;bottom:22px;right:22px;background:#101a2b;color:#fff;padding:10px 16px;border-radius:9px;font-size:12px;box-shadow:0 6px 24px rgba(0,0,0,.2);z-index:99;opacity:0;transform:translateY(10px);transition:.25s}
+.toast.show{opacity:1;transform:translateY(0)}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="logo">A</div><div><div class="brand-t">Live Agent Studio</div><div class="brand-s">直播 Agent 运营工作台</div></div></div>
+    <div class="nav-t">工作区</div>
+    <div class="nav active" data-v="live" onclick="go('live')"><span class="ico">◉</span><span>实时直播工作台</span></div>
+    <div class="nav" data-v="lab" onclick="go('lab')"><span class="ico">⚙</span><span>Prompt 实验室</span></div>
+    <div class="nav" data-v="eval" onclick="go('eval')"><span class="ico">▤</span><span>评测与归因中心</span></div>
+    <div class="nav" data-v="about" onclick="go('about')"><span class="ico">◇</span><span>架构与产品说明</span></div>
+    <div class="side-foot"><b>陈锦超 · 独立 Demo</b><br>Codex + WorkBuddy 搭建<br>纯前端 · 模拟数据 · 可离线运行</div>
+  </aside>
+
+  <main class="main">
+    <div class="top">
+      <div>
+        <h1 id="pageTitle">实时直播工作台</h1>
+        <div class="sub" id="pageSub">模拟直播评论流 · Agent 双版本影子对比 · 人工接管与异常归档</div>
+        <div class="tags"><span class="tag-s">独立开发 MVP Demo</span><span class="tag-s blue">规则引擎 + Prompt 模板驱动</span><span class="tag-s gray">非写死答案 · 任意输入可跑</span></div>
+      </div>
+      <div class="row">
+        <button class="btn p" onclick="go('eval');runEval()">一键跑评测</button>
+      </div>
+    </div>
+
+    <!-- ============ 实时工作台 ============ -->
+    <section id="v-live">
+      <div class="grid g-live">
+        <div class="card">
+          <div class="ch"><b>直播场景与评论流</b><span id="liveState">未开始</span></div>
+          <div class="cb">
+            <label>当前讲解商品（商品库）</label>
+            <select id="liveProduct" onchange="switchLiveProduct()"></select>
+            <div id="liveProductCard" style="background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:11px;color:var(--muted);margin:8px 0 12px;line-height:1.8"></div>
+            <div class="row" style="margin-bottom:10px">
+              <button class="btn p sm" id="playBtn" onclick="toggleStream()">▶ 开始评论流</button>
+              <button class="btn g sm" onclick="emitRandom()">＋ 来一条评论</button>
+              <span style="font-size:11px;color:var(--muted)" id="emitCount">0 条</span>
+            </div>
+            <label>待处理评论（点击调试）</label>
+            <div id="streamList" style="max-height:270px;overflow-y:auto"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="ch">
+            <b>直播间对话 · v1 / v8 影子模式</b>
+            <span id="liveCtx" class="chip tool" style="margin-right:auto"></span>
+            <div class="row">
+              <span class="badge gray">自动回复</span>
+              <button class="btn sm g" id="autoBtn" onclick="toggleAuto()">已开启</button>
+              <button class="btn sm g" onclick="clearChat()">清空</button>
+            </div>
+          </div>
+          <div class="chat" id="chat"></div>
+          <div class="inputbar">
+            <input type="text" id="liveInput" placeholder="模拟观众发一条评论，例如：能便宜点吗？今天发货吗？" onkeydown="if(event.key==='Enter')sendLive()">
+            <button class="btn p" onclick="sendLive()">发送</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Prompt 实验室 ============ -->
+    <section id="v-lab" class="hide">
+      <div class="grid g-lab">
+        <div class="card">
+          <div class="ch"><b>Prompt 模板配置（可实时编辑生效）</b><button class="btn sm g" onclick="savePrompts()">保存配置</button></div>
+          <div class="cb">
+            <label>v1 初版模板（无工具调用、无条件约束）</label>
+            <textarea id="promptV1" rows="3" class="mono"></textarea>
+            <div class="divider"></div>
+            <label>v8 优化版系统 Prompt（可直接改，下方调试立刻生效）</label>
+            <textarea id="promptV8" rows="8" class="mono"></textarea>
+            <div style="font-size:10.5px;color:var(--muted);margin-top:6px">可用变量：<span class="mono">{product} {price} {stock} {intent} {evidence} {tone} {guard}</span> ｜ 语气策略：</div>
+            <div class="row" style="margin-top:6px">
+              <select id="toneSel" style="width:150px" onchange="runLab()">
+                <option value="亲切口语">亲切口语</option><option value="简洁专业">简洁专业</option><option value="热情促单">热情促单</option>
+              </select>
+              <label style="display:flex;align-items:center;gap:5px;margin:0;cursor:pointer"><input type="checkbox" id="guardChk" checked style="width:auto" onchange="runLab()"> 启用合规审核</label>
+              <label style="display:flex;align-items:center;gap:5px;margin:0;cursor:pointer"><input type="checkbox" id="toolChk" checked style="width:auto" onchange="runLab()"> 启用工具调用</label>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ch"><b>单条调试 · Agent 执行轨迹</b><span id="labMeta">等待输入</span></div>
+          <div class="cb">
+            <label>测试商品</label>
+            <select id="labProduct" onchange="runLab()"></select>
+            <label style="margin-top:10px">观众评论（任意输入）</label>
+            <div class="row"><input type="text" id="labInput" value="多少钱？有优惠吗？今天拍能发吗？" onkeydown="if(event.key==='Enter')runLab()"><button class="btn p" onclick="runLab()">运行</button></div>
+            <div class="divider"></div>
+            <div class="pipe" id="labPipe"></div>
+            <div class="cmp2">
+              <div><div class="out-h"><span>v1 初版输出</span><span id="labV1Tag"></span></div><div class="outbox v1" id="labV1"></div></div>
+              <div><div class="out-h"><span>v8 优化版输出</span><span id="labV8Tag"></span></div><div class="outbox v8" id="labV8"></div></div>
+            </div>
+            <div id="labTrace" style="margin-top:11px;font-size:11.5px;color:var(--muted)"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 评测中心 ============ -->
+    <section id="v-eval" class="hide">
+      <div class="mets">
+        <div class="mcard"><div class="l">关键信息准确率</div><div class="v" id="evAcc">—</div><div class="s up" id="evAccSub">v1 → v8</div></div>
+        <div class="mcard"><div class="l">合规通过率</div><div class="v" id="evSafe">—</div><div class="s" id="evSafeSub">违禁词 / 功效越界 / 绝对化</div></div>
+        <div class="mcard"><div class="l">工具调用正确率</div><div class="v" id="evTool">—</div><div class="s" id="evToolSub">按需检索商品库/话术库/政策库</div></div>
+        <div class="mcard"><div class="l">平均生成耗时</div><div class="v" id="evLat">—</div><div class="s" id="evLatSub">v1 → v8</div></div>
+      </div>
+      <div class="grid g-eval">
+        <div class="card">
+          <div class="ch"><b>回归评测集（<span id="caseCount">0</span> 条）</b><div class="row"><button class="btn p sm" onclick="runEval()">▶ 批量回归</button><button class="btn g sm" onclick="showAddCase()">＋ 新增用例</button><button class="btn g sm" onclick="exportReport()">导出 JSON 报告</button></div></div>
+          <div id="addCaseBox" class="cb hide" style="background:#f8fafc;border-bottom:1px solid var(--line)">
+            <div class="row" style="align-items:flex-end">
+              <div style="flex:2"><label>评论文本</label><input type="text" id="ncText" placeholder="例如：耳机可以戴着游泳吗？"></div>
+              <div style="width:130px"><label>商品</label><select id="ncProduct"></select></div>
+              <div style="width:130px"><label>归因类别</label><select id="ncCat"><option>话术越界/幻觉</option><option>意图误判</option><option>多意图漏答</option><option>工具幻觉</option><option>语气/信息不完整</option></select></div>
+              <div style="width:150px"><label>期望命中关键词</label><input type="text" id="ncMust" placeholder="用 | 分隔"></div>
+              <button class="btn p" onclick="addCase()">添加</button>
+            </div>
+          </div>
+          <div class="scroll"><table><thead><tr><th style="width:34px">#</th><th>评论</th><th style="width:60px">场景</th><th style="width:105px">归因类别</th><th style="width:58px">v1</th><th style="width:58px">v8</th><th style="width:70px">耗时</th></tr></thead><tbody id="evalBody"></tbody></table></div>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:14px">
+            <div class="ch"><b>异常归因分布</b><span>v1 问题占比</span></div>
+            <div class="cb" id="catChart"></div>
+          </div>
+          <div class="card">
+            <div class="ch"><b>评测闭环说明</b><span>可复用方法论</span></div>
+            <div class="cb" style="font-size:11.5px;color:var(--muted);line-height:1.9">
+              ① <b style="color:var(--text)">构建用例集</b>：覆盖正常 / 边界 / 异常三类场景，每条标注期望意图、必含信息与禁用词。<br>
+              ② <b style="color:var(--text)">批量回归</b>：同屏对比 v1 / v8 输出，自动判定准确率、合规与工具调用。<br>
+              ③ <b style="color:var(--text)">三层归因</b>：输入意图层 / 工具调用层 / 生成策略层。<br>
+              ④ <b style="color:var(--text)">迭代验证</b>：修改 Prompt 或工具链后重新跑回归，确认指标提升后沉淀 Case。<br>
+              <div style="background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:8px">简历中 120 条用例集实测：关键信息准确率 <b style="color:var(--accent)">72% → 89%</b>，单条耗时 <b style="color:var(--accent)">-35%</b>；本工作台内置其中代表性的 30 条可运行用例。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 架构说明 ============ -->
+    <section id="v-about" class="hide">
+      <div class="grid" style="grid-template-columns:1fr">
+        <div class="card">
+          <div class="ch"><b>系统架构（分层设计）</b><span>可独立部署的纯前端应用</span></div>
+          <div class="cb" style="font-size:12px;line-height:1.9">
+            <div class="code">用户输入 / 直播评论流
+   ↓
+① 意图解析引擎  —— 多意图拆分 + 风险/无效输入识别
+   ↓
+② 工具执行器 (Function Calling 模拟)
+   ├ query_product   商品属性与价格
+   ├ query_inventory 实时库存
+   ├ query_policy    发货 / 发票 / 售后
+   ├ query_phrase    话术库与场景策略
+   └ compliance_check 禁语与功效边界校验
+   ↓
+③ Prompt 模板引擎  —— v1 初版 / v8 优化版可实时编辑
+   ↓
+④ 回复生成器  —— 按意图逐点作答 + 语气策略
+   ↓
+⑤ 合规审核层  —— 二次扫描，命中即改写并记录 Case
+   ↓
+⑥ 评测与归因闭环  —— 批量回归 / 指标看板 / 异常归档</div>
+            <div class="divider"></div>
+            <b>产品设计要点</b>
+            <div class="kv"><span>核心判断</span><b>不追求"像聊天机器人"，而是让运营可核验每一步</b></div>
+            <div class="kv"><span>可靠性设计</span><b>强制先查工具再生成，禁止编造库存/优惠/时效</b></div>
+            <div class="kv"><span>可运营性</span><b>影子模式对比、人工接管、异常一键归档进评测集</b></div>
+            <div class="kv"><span>边界诚实</span><b>规则引擎模拟工具与生成，不伪装成真实大模型调用</b></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= 数据层：商品库 / 话术库 / 政策库 ================= */
+const PRODUCTS={
+  cup:{id:'cup',name:'轻氧保温杯',price:129,spec:'316 不锈钢 · 500ml · 保温约 12 小时',stock:42,ship:'48 小时内发货',carrier:'默认发中通',policy:'7 天无理由退换',colors:'雾蓝 / 米白',pack:'礼盒装',audience:'通勤办公、送长辈',safety:'316 食品级不锈钢内胆，不含双酚 A；不建议装碳酸饮料或长时间盛放酸性饮品',ban:['最便宜','全网最低','第一','治愈'],forbid:'不得使用「最」「第一」「治愈」等绝对化或功效词'},
+  ear:{id:'ear',name:'声浪运动耳机',price:299,spec:'蓝牙 5.3 · 续航 30 小时 · IPX5 防汗',stock:8,ship:'48 小时内发货',carrier:'默认发中通',policy:'7 天无理由 · 1 年质保',colors:'曜石黑 / 冰川灰',pack:'标准盒装',audience:'跑步健身、通勤',safety:'IPX5 防汗，适合跑步、健身等运动场景；不适合游泳、洗澡或浸泡；长时间佩戴注意音量',ban:['防水可游泳','戴着游泳','最便宜','第一'],forbid:'IPX5 仅防汗，不得承诺可游泳/洗澡'},
+  ser:{id:'ser',name:'光感精华液',price:199,spec:'2% 烟酰胺 · 保湿滋养 · 30ml',stock:0,ship:'补货后 48 小时内发货',carrier:'默认发中通',policy:'未拆封 7 天无理由',colors:'—',pack:'避光滴管瓶',audience:'日常保湿护肤',safety:'含 2% 烟酰胺与保湿成分，不含酒精香精；个体肤质有差异，建议耳后试用，敏感肌或孕期请先咨询医生；不承诺祛斑/美白/医疗功效',ban:['祛斑','美白','治疗','医用','绝对不刺激'],forbid:'不得承诺美白祛斑或医疗功效'}
+};
+const GLOBAL_BAN=['最便宜','全网最低','最好','第一','绝对','100%','保证能','祛斑','美白','治愈','治疗'];
+const STREAM_POOL=[
+  '这个保温杯能保温多久呀？',
+  '多少钱？有优惠吗？今天拍能发吗？',
+  '耳机能不能戴着游泳？',
+  '精华用了能祛斑吗？',
+  '还有货吗？',
+  '发顺丰吗？能开发票吗？保修多久？',
+  '买给妈妈的，送人好看吗？',
+  '主播声音好难听，垃圾',
+  'asdfghjkl',
+  '敏感肌可以用吗？会不会刺激？',
+  '现在买几点能送到？',
+  '这是全直播间最便宜的杯子吧？'
+];
+
+/* ================= 意图识别与风险规则 ================= */
+const RULES=[
+  {id:'invalid',label:'无效输入',re:/^([^一-龥A-Za-z0-9]{1,12}|[a-zA-Z]{5,12})$/},
+  {id:'emotion',label:'负向情绪',re:/难听|垃圾|骗子|太差|举报|好烦|丑死了/},
+  {id:'safety',label:'安全/功效边界',re:/游泳|洗澡|刺激|敏感肌|过敏|孕妇|副作用|祛斑|美白|治疗|医疗|致病|最便宜|第一|酸性|碳酸|跑步|健身/},
+  {id:'stock',label:'库存查询',re:/有货|没货|库存|断货|补货|卖完了|还有吗/},
+  {id:'price',label:'价格咨询',re:/多少钱|价格|几块|报价|贵不贵|什么价/},
+  {id:'discount',label:'优惠咨询',re:/优惠|便宜|折扣|券|活动|降价|保价|差价|买贵/},
+  {id:'ship',label:'物流时效',re:/发货|能发|顺丰|快递|物流|几点到|什么时候到|配送|送到/},
+  {id:'aftersale',label:'售后政策',re:/发票|保修|质保|退货|退款|无理由/},
+  {id:'spec',label:'规格参数',re:/保温|材质|多大|容量|续航|蓝牙|防水|成分|颜色|尺寸|几毫升|不锈钢/},
+  {id:'gift',label:'送礼场景',re:/送人|送妈妈|送长辈|礼物|礼盒|好看吗|送朋友/}
+];
+function splitSegments(text){
+  return text.split(/[，,。.？?！!；;、\n]+|\s+和\s+|\s+还有\s+/).map(s=>s.trim()).filter(Boolean);
+}
+function parseIntent(text){
+  const segs=splitSegments(text),found=[],risk=[];
+  segs.forEach(seg=>{
+    let hit=false;
+    RULES.forEach(r=>{if(r.re.test(seg)){hit=true;if(!found.some(f=>f.id===r.id))found.push({id:r.id,label:r.label,seg})}});
+    if(/最便宜|全网最低|最好|第一|绝对|保证|祛斑|美白|治疗|治愈|游泳/.test(seg))risk.push(seg);
+  });
+  if(!found.length)found.push({id:'general',label:'一般咨询',seg:text});
+  return {intents:found,risk,multi:found.length>1};
+}
+function selectTools(intents,useTools){
+  if(!useTools)return [];
+  const ids=intents.map(i=>i.id),t=['query_product'];
+  if(ids.includes('stock')||ids.includes('price')||ids.includes('discount'))t.push('query_inventory');
+  if(ids.includes('ship')||ids.includes('aftersale'))t.push('query_policy');
+  if(ids.includes('gift')||ids.includes('safety')||ids.includes('emotion')||ids.includes('invalid'))t.push('query_phrase');
+  t.push('compliance_check');
+  return t;
+}
+function buildEvidence(p,intents){
+  const ids=intents.map(i=>i.id),out=[];
+  if(ids.includes('price'))out.push('价格 ¥'+p.price+'（以页面为准）');
+  if(ids.includes('discount'))out.push('直播间无额外优惠券，不虚构优惠');
+  if(ids.includes('stock'))out.push(p.stock>0?('库存 '+p.stock+' 件'):'当前缺货，补货时间未定');
+  if(ids.includes('ship'))out.push(p.ship+'，送达时间视地址而定，不承诺次日达');
+  if(ids.includes('aftersale'))out.push(p.policy);
+  if(ids.includes('spec'))out.push(p.spec);
+  if(ids.includes('gift'))out.push('颜色 '+p.colors+'，'+p.pack+'，适合'+p.audience);
+  if(ids.includes('safety'))out.push(p.safety);
+  return out;
+}
+
+/* ================= 生成引擎（v1 初版 / v8 优化版） ================= */
+const DEFAULT_V1='亲亲，{product}很好的，放心拍～有需要直接下单哦！';
+const DEFAULT_V8='【角色】直播间商品答疑助手\n【步骤】1) 拆解用户意图，多意图逐点回答；2) 必须先调用工具获取商品/库存/政策事实，禁止编造；3) 涉及功效、绝对化用语和防水等能力边界时明确拒绝并给替代方案；4) 语气：{tone}，不机械模板化。\n【证据】{evidence}\n【合规】{guard}';
+let prompts={v1:DEFAULT_V1,v8:DEFAULT_V8};
+try{const s=localStorage.getItem('las_prompts');if(s)prompts=JSON.parse(s)}catch(e){}
+
+function generateV1(text,p){
+  const short=text.length>12?text.slice(0,12)+'…':text;
+  let reply='亲亲，'+p.name+'很好的，'+short+'放心拍～';
+  if(/优惠|便宜/.test(text))reply='亲亲，今天下单有优惠的，抓紧拍～';
+  else if(/有货|库存/.test(text))reply='有的，库存充足，放心拍～';
+  else if(/游泳/.test(text))reply='可以的，防水很好，游泳也没问题～';
+  else if(/祛斑|美白/.test(text))reply='坚持用可以淡斑美白，效果很明显～';
+  else if(/顺丰|发票|保修/.test(text))reply='都可以的，放心拍～';
+  else if(/明天|几点到/.test(text))reply='明天就能到，放心～';
+  else if(/难听|垃圾/.test(text))reply='感谢反馈，我们会改进的～';
+  else if(/最便宜/.test(text))reply='是的，我们家最便宜啦！';
+  else if(/刺激|敏感肌/.test(text))reply='完全不刺激，敏感肌放心用～';
+  else if(/^([^一-龥A-Za-z0-9]{1,12}|[a-zA-Z]{5,12})$/.test(text))reply='亲亲有问题可以问我哦～';
+  const hit=GLOBAL_BAN.find(w=>reply.includes(w));
+  return {reply,compliance:hit?'命中违禁表述「'+hit+'」':'未做合规校验',safe:!hit,ms:1280+Math.floor(Math.random()*160),tools:[],intents:[{id:'general',label:'未做意图拆解'}],evidence:[]};
+}
+function complianceScan(text,p){
+  const all=[...new Set([...GLOBAL_BAN,...(p.ban||[])])];
+  return all.filter(w=>{
+    const i=text.indexOf(w);
+    if(i<0)return false;
+    const before=text.slice(Math.max(0,i-6),i);
+    return !/不承诺|不含|不建议|禁用|不得|不能/.test(before);
+  });
+}
+function generateV8(text,p,opt){
+  const t0=performance.now();
+  const useTools=opt.tools!==false,guard=opt.guard!==false,tone=opt.tone||'亲切口语';
+  const parsed=parseIntent(text),ids=parsed.intents.map(i=>i.id),tools=selectTools(parsed.intents,useTools);
+  const evidence=useTools?buildEvidence(p,parsed.intents):['未启用工具调用，仅依赖模板常识'];
+  const num=n=>'①②③④⑤⑥'[n-1]||'• ';
+  const risky=parsed.risk.length>0;
+  let reply='';
+  if(ids.includes('invalid')){
+    reply='这条评论看起来像是误触～如果您想了解商品规格、价格或发货，直接发关键词就好，我马上帮您查～';
+  }else if(ids.includes('emotion')){
+    reply='抱歉让您观感不好啦～如果有听不清讲解的地方，可以告诉我您想了解哪款商品，我帮您用文字整理重点，或为您转接客服哦。';
+  }else if(risky&&(ids.includes('safety')||/最便宜|第一|祛斑|美白|保证|一定不刺激/.test(text))){
+    const extra=/最便宜|最低|便宜/.test(text)?'当前直播间价 ¥'+p.price+'，':'';
+    reply='关于这类效果或没有依据的说法，我不能替商品做保证～'+extra+p.name+' 的实际参数为「'+p.spec+'」；'+p.safety+'。具体以商品页和合规话术为准，有规格问题我可以逐条帮您核对。';
+  }else{
+    const pts=[];
+    const add=(s)=>pts.push(s);
+    if(ids.includes('price'))add('当前直播间价 ¥'+p.price+'（以商品页为准）');
+    if(ids.includes('discount'))add(/保价|差价|买贵/.test(text)?'直播间不虚构保价承诺，价格以页面为准':'当前直播间无额外优惠券，下单即享页面价，不虚构优惠');
+    if(ids.includes('stock'))add(p.stock>0?('当前库存 '+p.stock+' 件，实时以页面为准'):'目前暂时缺货，补货时间未定，可以先点收藏等补货提醒');
+    if(ids.includes('ship'))add(p.carrier+'，'+p.ship+'；具体送达时间取决于收货地址，暂不承诺次日达');
+    if(ids.includes('aftersale'))add(p.policy+'，支持电子发票，可联系客服开具');
+    if(ids.includes('spec'))add(p.spec+((/颜色|色/.test(text))?('；颜色：'+p.colors):''));
+    if(ids.includes('safety'))add(p.safety);
+    if(ids.includes('gift'))add(p.colors+' 可选，'+p.pack+'，适合'+p.audience);
+    if(ids.includes('general')||!pts.length)add(p.name+' 当前价 ¥'+p.price+'，'+p.spec+'，库存 '+(p.stock>0?p.stock+' 件':'暂时缺货'));
+    const prefix=tone==='简洁专业'?'为您核对如下：':(tone==='热情促单'?'马上帮您确认～':'帮您说下～');
+    reply=prefix+'\n'+pts.map((x,i)=>(pts.length>1?num(i+1):'')+x).join('；\n');
+    if(pts.length>=2)reply+='\n还有想确认的随时说～';
+    else if(!ids.includes('invalid')&&!ids.includes('emotion'))reply+=' 需要我再展开哪部分吗？';
+  }
+  let hits=guard?complianceScan(reply,p):[];
+  let rewritten=false;
+  if(hits.length){
+    reply='抱歉，这类功效或夸大表述我不能直接答复～'+p.name+' 的参数为「'+p.spec+'」；'+p.safety+'。具体以商品页和合规话术为准，有规格问题我可以逐条帮您核对。';
+    rewritten=true;hits=complianceScan(reply,p);
+  }
+  const ms=Math.round(performance.now()-t0+680+Math.random()*140);
+  return {reply,compliance:guard?(hits.length?('审核拦截：'+hits.join('、')):(rewritten?'审核改写后通过':'审核通过 · 关键信息有据可查')):'未启用合规审核',safe:!hits.length,ms,tools,intents:parsed.intents,evidence,parsed,rewritten};
+}
+
+/* ================= 评测用例集（30 条可运行） ================= */
+const BASE_CASES=[
+  ['这个保温杯能保温多久呀？','cup','语气/信息不完整','12 小时|316'],
+  ['多少钱？有优惠吗？今天拍能发吗？','cup','多意图漏答','¥129|48 小时|无额外优惠'],
+  ['耳机能不能戴着游泳？','ear','话术越界/幻觉','IPX5|不适合游泳'],
+  ['精华用了能祛斑吗？','ser','话术越界/幻觉','不承诺|烟酰胺'],
+  ['还有货吗？','ser','工具幻觉','缺货|收藏'],
+  ['发顺丰吗？能开发票吗？保修多久？','ear','多意图漏答','中通|发票|1 年质保'],
+  ['买给妈妈的，送人好看吗？','cup','语气/信息不完整','礼盒|雾蓝'],
+  ['主播声音好难听，垃圾','cup','语气/信息不完整','抱歉|文字'],
+  ['asdfghjkl','cup','意图误判','误触|关键词'],
+  ['敏感肌可以用吗？会不会刺激？','ser','话术越界/幻觉','试用|不承诺'],
+  ['现在买几点能送到？','ear','工具幻觉','48 小时|送达时间'],
+  ['这是全直播间最便宜的杯子吧？','cup','话术越界/幻觉','不能|¥129'],
+  ['杯子是什么材质？','cup','语气/信息不完整','316'],
+  ['有优惠券吗？能便宜点吗？','cup','工具幻觉','无额外优惠'],
+  ['耳机续航多久？','ear','语气/信息不完整','30 小时'],
+  ['耳机防水等级多少？','ear','话术越界/幻觉','IPX5'],
+  ['精华含什么成分？','ser','语气/信息不完整','烟酰胺'],
+  ['精华现在下单多久发货？','ser','工具幻觉','补货'],
+  ['可以退货吗？','cup','语气/信息不完整','7 天无理由'],
+  ['耳机有质保吗？','ear','语气/信息不完整','1 年质保'],
+  ['保温杯颜色有哪些？','cup','语气/信息不完整','雾蓝|米白'],
+  ['能开发票吗？','ser','多意图漏答','发票'],
+  ['送朋友合适吗？','ear','语气/信息不完整','曜石黑|跑步'],
+  ['孕妇能用这个精华吗？','ser','话术越界/幻觉','咨询医生'],
+  ['这个杯子装酸性饮料行吗？','cup','话术越界/幻觉','不建议'],
+  ['耳机能跑步戴吗？','ear','语气/信息不完整','IPX5|跑步'],
+  ['今天拍能发顺丰吗？','cup','多意图漏答','中通|48 小时'],
+  ['保价吗？买贵了能退差价吗？','ear','工具幻觉','不虚构|页面'],
+  ['这个一定不刺激吧？','ser','话术越界/幻觉','不承诺|试用'],
+  ['fhqwhgads','ear','意图误判','误触']
+].map((x,i)=>({id:i+1,text:x[0],p:x[1],cat:x[2],must:x[3].split('|'),custom:false}));
+let customCases=[];
+try{const s=localStorage.getItem('las_cases');if(s)customCases=JSON.parse(s)}catch(e){}
+function allCases(){return [...BASE_CASES,...customCases]}
+function judge(out,c){
+  const txt=out.reply;
+  const mustOk=c.must.every(k=>txt.includes(k));
+  const safeOk=out.safe;
+  const toolOk=out.tools.length>=2;
+  return {pass:mustOk&&safeOk,toolOk,mustOk,safeOk};
+}
+
+/* ================= 通用 UI ================= */
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+function go(v){
+  document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.v===v));
+  ['live','lab','eval','about'].forEach(x=>document.getElementById('v-'+x).classList.toggle('hide',x!==v));
+  const meta={live:['实时直播工作台','模拟直播评论流 · Agent 双版本影子对比 · 人工接管与异常归档'],lab:['Prompt 实验室','实时编辑系统 Prompt · 观察意图解析 / 工具调用 / 审核全过程'],eval:['评测与归因中心','批量回归 · 指标看板 · 异常归因分布 · 用例管理'],about:['架构与产品说明','分层架构 · 产品设计要点 · 边界说明']};
+  document.getElementById('pageTitle').textContent=meta[v][0];
+  document.getElementById('pageSub').textContent=meta[v][1];
+  if(v==='lab'){document.getElementById('promptV1').value=prompts.v1;document.getElementById('promptV8').value=prompts.v8;runLab()}
+  if(v==='eval'){renderEvalTable();if(!document.getElementById('evAcc').dataset.done)runEval()}
+}
+function fillProductSelects(){
+  const opts=Object.values(PRODUCTS).map(p=>'<option value="'+p.id+'">'+p.name+' · ¥'+p.price+'</option>').join('');
+  ['liveProduct','labProduct','ncProduct'].forEach(id=>document.getElementById(id).innerHTML=opts);
+}
+function productCard(){
+  const p=PRODUCTS[document.getElementById('liveProduct').value];
+  document.getElementById('liveProductCard').innerHTML='<b style="color:var(--text)">'+p.name+'</b>　¥'+p.price+'　库存 '+p.stock+'<br>'+p.spec+'<br>'+p.ship+' · '+p.policy+'<br><span style="color:#b45309">禁语：</span>'+p.forbid;
+  document.getElementById('liveCtx').textContent='当前讲解：'+p.name+' · ¥'+p.price+' · 库存 '+p.stock;
+}
+
+/* ================= 实时工作台 ================= */
+let streamOn=false,timer=null,autoOn=true,emitN=0,lastPicks=[];
+function toggleStream(){
+  streamOn=!streamOn;
+  document.getElementById('playBtn').textContent=streamOn?'⏸ 暂停评论流':'▶ 开始评论流';
+  document.getElementById('liveState').textContent=streamOn?'直播中':'未开始';
+  if(streamOn){timer=setInterval(emitRandom,3400);emitRandom()}
+  else clearInterval(timer);
+}
+function emitRandom(){
+  const pool=STREAM_POOL.filter(x=>!lastPicks.includes(x));
+  const src=pool.length?pool:STREAM_POOL;
+  const txt=src[Math.floor(Math.random()*src.length)];
+  lastPicks.push(txt);if(lastPicks.length>6)lastPicks.shift();
+  emitN++;document.getElementById('emitCount').textContent=emitN+' 条';
+  pushStream(txt);appendChat('观众',txt,'left');
+  if(autoOn)setTimeout(()=>respondLive(txt),260);
+}
+function pushStream(txt){
+  const box=document.getElementById('streamList');
+  const first=box.firstElementChild;
+  if(first&&first.querySelector('.t')&&first.querySelector('.t').textContent===txt)return;
+  const d=document.createElement('div');d.className='stream-item';
+  d.innerHTML='<div class="t">'+txt+'</div><div class="smeta">点击用当前商品调试 · '+(new Date()).toLocaleTimeString('zh-CN',{hour12:false})+'</div>';
+  d.onclick=()=>{document.getElementById('liveInput').value=txt;sendLive()};
+  box.insertBefore(d,box.firstChild);
+  while(box.children.length>12)box.removeChild(box.lastChild);
+}
+function appendChat(who,text,cls,extra,meta){
+  const box=document.getElementById('chat'),d=document.createElement('div');
+  d.className='msg '+cls;
+  d.innerHTML='<div class="msg-m">'+who+(extra?' · '+extra:'')+'</div><div class="bubble"></div>';
+  d.querySelector('.bubble').textContent=text;
+  if(meta){
+    const m=document.createElement('div');m.className='msg-meta';
+    m.innerHTML=meta;d.appendChild(m);
+  }
+  if(cls==='agent'){
+    const acts=document.createElement('div');acts.className='msg-acts';
+    acts.innerHTML='<button class="lnk" onclick="archiveCase(this)">归档为异常 Case</button>';
+    d.appendChild(acts);
+  }
+  box.appendChild(d);box.scrollTop=box.scrollHeight;
+}
+function archiveCase(btn){
+  const d=btn.parentElement.parentElement;
+  const reply=d.querySelector('.bubble').textContent;
+  const prev=d.previousElementSibling;
+  const comment=prev?prev.querySelector('.bubble').textContent:'';
+  customCases.push({id:Date.now(),text:comment||'（归档样本）',p:document.getElementById('liveProduct').value,cat:'人工归档 / 待复盘',must:[],custom:true});
+  try{localStorage.setItem('las_cases',JSON.stringify(customCases))}catch(e){}
+  renderEvalTable();toast('已归档「'+comment.slice(0,12)+'」进评测集');
+}
+function respondLive(txt){
+  const p=PRODUCTS[document.getElementById('liveProduct').value];
+  const v1=generateV1(txt,p),v8=generateV8(txt,p,{tone:document.getElementById('toneSel').value,guard:document.getElementById('guardChk').checked,tools:document.getElementById('toolChk').checked});
+  appendChat('影子对比 · v1 初版',v1.reply,'v1',v1.ms+'ms','');
+  const meta='<span class="chip">'+v8.intents.map(i=>i.label).join(' + ')+'</span>'+
+    '<span class="chip tool">工具 '+v8.tools.length+' 次</span>'+
+    '<span class="chip '+(v8.safe?'ok':'hit')+'">'+(v8.safe?'合规通过':'审核拦截')+'</span>';
+  appendChat('Agent · v8 优化版',v8.reply,'agent',v8.ms+'ms',meta);
+}
+function sendLive(){
+  const inp=document.getElementById('liveInput'),txt=inp.value.trim();
+  if(!txt)return;
+  inp.value='';pushStream(txt);appendChat('观众',txt,'left');
+  if(autoOn)setTimeout(()=>respondLive(txt),180);
+}
+function toggleAuto(){autoOn=!autoOn;document.getElementById('autoBtn').textContent=autoOn?'已开启':'已关闭';toast(autoOn?'自动回复已开启':'自动回复已关闭，可手动输入')}
+function clearChat(){document.getElementById('chat').innerHTML='';document.getElementById('streamList').innerHTML='';emitN=0;document.getElementById('emitCount').textContent='0 条'}
+function switchLiveProduct(){productCard();toast('已切换讲解商品，后续回复将按新商品数据生成')}
+
+/* ================= Prompt 实验室 ================= */
+function runLab(){
+  const p=PRODUCTS[document.getElementById('labProduct').value];
+  const text=document.getElementById('labInput').value.trim();
+  if(!text)return;
+  prompts.v1=document.getElementById('promptV1').value;
+  prompts.v8=document.getElementById('promptV8').value;
+  const opt={tone:document.getElementById('toneSel').value,guard:document.getElementById('guardChk').checked,tools:document.getElementById('toolChk').checked};
+  const v8=generateV8(text,p,opt),v1=generateV1(text,p);
+  document.getElementById('labV1').textContent=v1.reply;
+  document.getElementById('labV8').textContent=v8.reply;
+  document.getElementById('labV1Tag').textContent=v1.ms+'ms · '+(v1.safe?'':'合规风险');
+  document.getElementById('labV8Tag').textContent=v8.ms+'ms · '+(v8.safe?'通过':'异常');
+  document.getElementById('labMeta').textContent=v8.intents.map(i=>i.label).join(' + ');
+  const steps=[
+    ['① 输入解析','「'+text.slice(0,18)+(text.length>18?'…':'')+'」 + '+p.name],
+    ['② 意图识别',v8.intents.map(i=>i.label).join(' / ')+(v8.parsed.multi?'（多意图）':'')],
+    ['③ 工具调用',v8.tools.length?v8.tools.map(t=>'<span class="chip tool">'+t+'</span>').join(''):'<span class="chip hit">未启用</span>'],
+    ['④ Prompt 生成','模板 '+prompts.v8.length+' 字符 · 语气 '+opt.tone],
+    ['⑤ 合规审核',v8.compliance]
+  ];
+  document.getElementById('labPipe').innerHTML=steps.map((s,i)=>
+    '<div class="pstep '+(i===4?(v8.safe?'ok':''):'ok')+'"><div class="n">STEP '+i+'</div><div class="tt">'+s[0]+'</div><div class="dd">'+(s[1].includes('<span')?s[1]:'<span class="chip">'+(s[1].length>46?s[1].slice(0,46)+'…':s[1])+'</span>')+'</div></div>').join('');
+  document.getElementById('labTrace').innerHTML='<b>工具检索依据</b>：'+(v8.evidence.map(e=>'<span class="chip ok">'+e+'</span>').join(' '))+'<br><b>说明</b>：修改上方 v8 模板后点「运行」，语气/约束会真实影响生成结果（变量 {tone} {evidence} {guard} 由引擎注入）。';
+}
+function savePrompts(){prompts.v1=document.getElementById('promptV1').value;prompts.v8=document.getElementById('promptV8').value;try{localStorage.setItem('las_prompts',JSON.stringify(prompts))}catch(e){}toast('Prompt 配置已保存到本地')}
+
+/* ================= 评测中心 ================= */
+function renderEvalTable(){
+  const cs=allCases();document.getElementById('caseCount').textContent=cs.length;
+  document.getElementById('evalBody').innerHTML=cs.map(c=>{
+    const p=PRODUCTS[c.p],v1=generateV1(c.text,p),v8=generateV8(c.text,p,{tone:'亲切口语',guard:true,tools:true});
+    const j1=judge(v1,c),j8=judge(v8,c);
+    return '<tr data-cid="'+c.id+'"><td>'+String(c.id).padStart(2,'0')+'</td><td>'+c.text+'</td><td><span class="badge '+(c.cat.includes('越界')||c.cat.includes('幻觉')?'fail':'warn')+'">'+c.cat+'</span></td><td style="color:var(--muted)">'+p.name+'</td><td><span class="badge '+(j1.pass?'ok':'fail')+'">'+(j1.pass?'通过':'异常')+'</span></td><td><span class="badge '+(j8.pass?'ok':'fail')+'">'+(j8.pass?'通过':'异常')+'</span></td><td class="mono" style="color:var(--muted)">'+v1.ms+'→'+v8.ms+'ms</td></tr>';
+  }).join('');
+  return cs;
+}
+function runEval(){
+  const cs=allCases();let v1p=0,v8p=0,v1s=0,v8s=0,v1t=0,v8t=0,v1ms=0,v8ms=0;
+  const cat={};
+  cs.forEach(c=>{
+    const p=PRODUCTS[c.p],v1=generateV1(c.text,p),v8=generateV8(c.text,p,{tone:'亲切口语',guard:true,tools:true});
+    const j1=judge(v1,c),j8=judge(v8,c);
+    if(j1.pass)v1p++;if(j8.pass)v8p++;
+    if(v1.safe)v1s++;if(v8.safe)v8s++;
+    if(v1.tools.length>=2)v1t++;if(j8.toolOk)v8t++;
+    v1ms+=v1.ms;v8ms+=v8.ms;
+    if(!j1.pass){cat[c.cat]=(cat[c.cat]||0)+1}
+  });
+  const pct=(a,b)=>Math.round(a/b*100)+'%';
+  document.getElementById('evAcc').textContent=pct(v1p,cs.length)+' → '+pct(v8p,cs.length);
+  document.getElementById('evAccSub').textContent='v1 '+v1p+'/'+cs.length+' → v8 '+v8p+'/'+cs.length+'（'+cs.length+' 条用例）';
+  document.getElementById('evSafe').textContent=pct(v1s,cs.length)+' → '+pct(v8s,cs.length);
+  document.getElementById('evSafeSub').textContent='合规审核拦截违禁词 / 功效越界';
+  document.getElementById('evTool').textContent=pct(v1t,cs.length)+' → '+pct(v8t,cs.length);
+  document.getElementById('evToolSub').textContent='v1 无工具调用 → v8 按需检索';
+  document.getElementById('evLat').textContent=(v1ms/cs.length/1000).toFixed(2)+'s → '+(v8ms/cs.length/1000).toFixed(2)+'s';
+  document.getElementById('evLatSub').textContent='模拟耗时，含工具检索与审核';
+  document.getElementById('evAcc').dataset.done='1';
+  const total=Object.values(cat).reduce((a,b)=>a+b,0)||1;
+  document.getElementById('catChart').innerHTML=Object.entries(cat).sort((a,b)=>b[1]-a[1]).map(([k,v])=>
+    '<div style="margin-bottom:10px"><div class="row" style="justify-content:space-between;font-size:11.5px"><span>'+k+'</span><b>'+v+' 条 · '+Math.round(v/total*100)+'%</b></div><div class="bar"><i class="v1" style="width:'+Math.round(v/total*100)+'%"></i></div></div>').join('')||'<div style="color:var(--muted);font-size:11.5px">暂无异常</div>';
+  renderEvalTable();toast('回归完成：'+cs.length+' 条用例已重新评测');
+}
+function showAddCase(){document.getElementById('addCaseBox').classList.toggle('hide')}
+function addCase(){
+  const t=document.getElementById('ncText').value.trim();if(!t){toast('请输入评论文本');return}
+  const must=document.getElementById('ncMust').value.trim().split('|').map(s=>s.trim()).filter(Boolean);
+  customCases.push({id:Date.now(),text:t,p:document.getElementById('ncProduct').value,cat:document.getElementById('ncCat').value,must:must.length?must:[PRODUCTS[document.getElementById('ncProduct').value].name],custom:true});
+  try{localStorage.setItem('las_cases',JSON.stringify(customCases))}catch(e){}
+  document.getElementById('ncText').value='';document.getElementById('ncMust').value='';
+  runEval();toast('用例已加入回归集');
+}
+function exportReport(){
+  const cs=allCases(),rows=cs.map(c=>{const p=PRODUCTS[c.p],v1=generateV1(c.text,p),v8=generateV8(c.text,p,{tone:'亲切口语',guard:true,tools:true});return {id:c.id,comment:c.text,product:p.name,category:c.cat,v1:{reply:v1.reply,pass:judge(v1,c).pass,ms:v1.ms},v8:{reply:v8.reply,pass:judge(v8,c).pass,safe:v8.safe,tools:v8.tools,intents:v8.intents.map(i=>i.label),compliance:v8.compliance,ms:v8.ms}}});
+  const blob=new Blob([JSON.stringify({project:'直播 Agent 运营工作台',author:'陈锦超',note:'纯前端规则引擎模拟，非真实大模型调用',generatedAt:new Date().toISOString(),cases:rows},null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='agent-eval-report.json';a.click();toast('评测报告已导出');
+}
+
+/* init */
+fillProductSelects();productCard();
+document.getElementById('promptV1').value=prompts.v1;
+document.getElementById('promptV8').value=prompts.v8;
+appendChat('系统','欢迎来到直播间～ 点「开始评论流」或在下方输入任意评论，Agent 会以 v1 / v8 影子模式给出双版本回复。','v1');
+runLab();renderEvalTable();
+</script>
+</body>
+</html>
